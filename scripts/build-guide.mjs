@@ -227,7 +227,7 @@ const page = (body, version) => `<!doctype html>
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=Gelasio:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root{
     --paper:#f7f7f7; --panel:#fcfcfc; --ink:#2e2e2e; --text:#383838;
@@ -235,7 +235,7 @@ const page = (body, version) => `<!doctype html>
     --red:#8f3a30; --yellow:#ebebeb; --on-ink:#f7f7f7; --accent-ink:#2e2e2e;
     --line:#d0d0d0; --shadow:#d0d0d0;
     --sans:'IBM Plex Sans','Helvetica Neue',system-ui,sans-serif;
-    --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+    --serif:'Gelasio',Georgia,'Times New Roman',serif;
     --mono:'IBM Plex Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   }
   :root[data-theme="dark"]{
