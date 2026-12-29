@@ -424,7 +424,6 @@
     <button class="tab" data-view="flash" role="tab" aria-selected="false">Flasher</button>
   </nav>
 
-  <!-- ======================= CONVERTER ======================= -->
   <section id="view-convert" role="tabpanel">
     <div class="panel">
       <div class="controls">
@@ -435,8 +434,6 @@
             <button data-w="528" data-h="792" class="on">X3 · 528×792</button>
           </div>
         </div>
-        <!-- Hidden, not removed: Lector 0.59.0 dropped .pxc wallpapers, so BMP is the only
-             output on offer. Drop the hidden attribute to bring the choice back. -->
         <div class="ctl" hidden>
           <label>Format</label>
           <div class="seg" id="segFmt">
@@ -460,14 +457,6 @@
             <option value="threshold">Threshold (line art)</option>
           </select>
         </div>
-        <!-- Two styles are offered, and the choice is on the page by default: Classic is
-             the dithering this converter shipped before 2026-08-05, and Solid is that same
-             pass with the grey dots taken out of solid black and solid white areas. They
-             differ nowhere else, so this is a straight A/B on one image and Diogo's eye
-             settles it per picture rather than once for all pictures.
-             Clean and Smooth lost that comparison and are hidden rather than deleted;
-             ?dither=1 puts them back in the row. Their code paths in quantize() are
-             untouched either way. -->
         <div class="ctl" id="ctlDither">
           <label>Dither style</label>
           <div class="seg" id="segDither">
@@ -555,7 +544,6 @@
     </details>
   </section>
 
-  <!-- ======================= CLEANER ======================= -->
   <section id="view-clean" role="tabpanel" hidden>
     <div class="panel">
       <div class="note note-lead">Already converted a wallpaper and it came out with stray pixels scattered over a
@@ -582,7 +570,6 @@
     </div>
   </section>
 
-  <!-- ======================= GALLERY ======================= -->
   <section id="view-gallery" role="tabpanel" hidden>
     <div class="hero">
       <div class="tex"></div>
@@ -618,7 +605,6 @@
     </div>
   </section>
 
-  <!-- ======================= FLASHER ======================= -->
   <section id="view-flash" role="tabpanel" hidden>
     <div class="panel">
       <div class="warn"><strong>Keep a USB cable handy.</strong> Lector is a personal fork with one maintainer, so a
@@ -2158,10 +2144,6 @@ gquery.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); 
 gclear.addEventListener("click",()=>{ gquery.value=""; clearTimeout(gqueryTimer); runGalleryQuery(); gquery.focus(); });
 </script>
 
-<!-- Visitor counting. Loaded last and async, so a blocked or slow request cannot hold up
-     the page, and the page keeps working with the script absent — which is also what an
-     ad blocker produces, and what happens when the file is opened from disk. It counts a
-     page view and nothing else: no cookies, no identifier that outlives the day. -->
 <script data-goatcounter="https://d7d7m.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>

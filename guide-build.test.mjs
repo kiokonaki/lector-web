@@ -4,11 +4,6 @@ import test from "node:test";
 
 import { renderGuide, renderMarkdown } from "./scripts/build-guide.mjs";
 
-// The guide page is generated from USER_GUIDE.md in the firmware repository, so
-// nothing on the site restates what the firmware does. These tests pin the two
-// jobs that generation has to do: turn the markdown the guide actually uses into
-// the site's markup, and refuse to build a page that describes a different
-// firmware build than the one this site serves.
 
 test("headings become anchored sections", () => {
   const html = renderMarkdown("## 2. Power & Startup\n");

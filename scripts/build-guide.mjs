@@ -1,16 +1,3 @@
-// Renders the firmware guide page from USER_GUIDE.md in the lector repository.
-//
-// The guide text has exactly one home: USER_GUIDE.md, edited in the same commit
-// as the firmware change it describes. This site never keeps a second copy of
-// it. The Pages workflow fetches that file and runs this script; guide.html is
-// generated on every deploy and is not committed.
-//
-// Two rules are enforced here rather than left to review:
-//   * markdown this renderer has not been taught throws instead of leaking
-//     literal syntax onto the page,
-//   * a guide whose `<!-- lector-version: X.Y.Z -->` stamp does not match
-//     flash/version.txt fails the build, so a firmware release with an
-//     un-updated guide goes red instead of publishing stale instructions.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -22,7 +9,6 @@ const escapeHtml = (text) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** "2. Power & Startup" -> "2-power-startup" (matches GitHub's anchors) */
 export const slugify = (heading) =>
   heading
     .toLowerCase()
@@ -32,7 +18,6 @@ export const slugify = (heading) =>
     .trim()
     .replace(/ +/g, "-");
 
-/** Inline spans: code first, so nothing rewrites what is inside it. */
 const renderInline = (text) => {
   const codeSpans = [];
   let out = text.replace(/`([^`]+)`/g, (_match, code) => {
@@ -46,8 +31,6 @@ const renderInline = (text) => {
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
 
-  // Markdown escapes such as `\&` survive escapeHtml as a backslash before the
-  // entity, so both shapes are unescaped here.
   out = out.replace(/\\([\\`*_{}[\]()#+\-.!|])|\\(&amp;|&lt;|&gt;|&quot;)/g, (_m, punctuation, entity) => punctuation ?? entity);
 
   return out.replace(/\u0000(\d+)\u0000/g, (_m, index) => `<code>${escapeHtml(codeSpans[Number(index)])}</code>`);
@@ -69,7 +52,6 @@ const unsupported = (line, lineNumber) => {
   );
 };
 
-/** Renders one list, consuming as many lines as belong to it. Returns [html, nextIndex]. */
 const renderList = (lines, start, indent) => {
   const marker = /^( *)([-*]|\d+\.) +(.*)$/;
   const ordered = /^\d+\./.test(lines[start].trim());
@@ -99,7 +81,6 @@ const renderList = (lines, start, indent) => {
   return [`<${tag}>\n${body}\n</${tag}>`, index];
 };
 
-/** Turns the markdown subset USER_GUIDE.md uses into the site's markup. */
 export const renderMarkdown = (markdown) => {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const blocks = [];
@@ -180,7 +161,6 @@ export const renderMarkdown = (markdown) => {
         quoted.push(lines[index].trim().replace(/^> ?/, ""));
         index += 1;
       }
-      // GitHub alerts (`> [!NOTE]`) carry their kind on the first line.
       const alert = quoted[0].match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/);
       const body = renderMarkdown((alert ? quoted.slice(1) : quoted).join("\n"));
       if (alert) {
@@ -195,8 +175,6 @@ export const renderMarkdown = (markdown) => {
       continue;
     }
 
-    // Screenshots in the guide are written as raw <img> tags so GitHub can size
-    // them. That one tag is allowed through; every other raw tag is not.
     if (/^<img\b[^>]*\/?>$/.test(line.trim())) {
       blocks.push(`<p>${line.trim()}</p>`);
       index += 1;
@@ -217,7 +195,6 @@ export const renderMarkdown = (markdown) => {
   return blocks.join("\n");
 };
 
-/** "<!-- lector-version: 0.24.0 -->" -> "0.24.0" */
 const stampOf = (markdown) => {
   const match = markdown.match(/<!--\s*lector-version:\s*([\d.]+(?:-[\w.]+)?)\s*-->/);
   if (!match) {
@@ -329,7 +306,6 @@ ${body}
 </html>
 `;
 
-/** Renders the whole page, refusing a guide stamped for a different build. */
 export const renderGuide = (markdown, { publishedVersion }) => {
   const stamped = stampOf(markdown);
   const published = publishedVersion.replace(/^lector\s+/, "").trim();
