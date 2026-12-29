@@ -52,7 +52,6 @@ test("borders and shadows are drawn with their own tokens, never the text ink", 
   expectContrast("line", "paper", 1.5);
   const lineRatio = contrast(token("line"), token("text"));
   assert.ok(lineRatio >= 2, `--line was only ${lineRatio.toFixed(2)}:1 from --text, so borders still read as text ink`);
-  // guide.html is generated on deploy and git-ignored, so it is absent on CI.
   for (const file of ["index.html", "guide.html", "scripts/build-guide.mjs"]) {
     const path = new URL(`./${file}`, import.meta.url);
     if (!existsSync(path)) continue;

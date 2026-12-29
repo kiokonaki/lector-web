@@ -62,17 +62,6 @@ from pathlib import Path
 
 LEVELS = (0, 85, 170, 255)
 
-# The largest island of same-level pixels still treated as speckle. Anything
-# bigger is left alone.
-#
-# Judging each pixel by its own neighbours is the obvious approach and it is
-# wrong. The last pixel of a line has seven background neighbours and one of its
-# own level, so any neighbour-counting rule eats it, then eats the new last pixel
-# on the next run, and a line shrinks from its ends every time the cleaner is
-# used. Measuring the island instead fixes that completely: a line is one long
-# island, so its size exceeds the cap and every pixel in it is safe no matter how
-# often the pass repeats. It also catches what neighbour-counting misses, namely
-# the two- and three-pixel clumps that error diffusion drops next to each other.
 DEFAULT_MAX_SPECKLE = 4
 
 
@@ -87,7 +76,6 @@ def nearest_level(value: float) -> int:
     return 0
 
 
-# ---------------------------------------------------------------- pxc
 
 
 def decode_pxc(data: bytes):
@@ -121,7 +109,6 @@ def encode_pxc(width: int, height: int, idx: bytearray) -> bytes:
     return bytes(out)
 
 
-# ---------------------------------------------------------------- bmp
 
 
 def decode_bmp(data: bytes):
@@ -185,7 +172,7 @@ def encode_bmp(width: int, height: int, idx: bytearray) -> bytes:
         out[p] = out[p + 1] = out[p + 2] = grey
         out[p + 3] = 0
     for y in range(height):
-        src_y = height - 1 - y  # BMP rows are stored bottom-up
+        src_y = height - 1 - y
         row = pixel_offset + y * row_bytes
         base = src_y * width
         for x in range(width):
@@ -193,7 +180,6 @@ def encode_bmp(width: int, height: int, idx: bytearray) -> bytes:
     return bytes(out)
 
 
-# ---------------------------------------------------------------- cleaning
 
 
 def despeckle(width: int, height: int, idx: bytearray, max_speckle: int) -> tuple[bytearray, int]:
@@ -226,7 +212,6 @@ def despeckle(width: int, height: int, idx: bytearray, max_speckle: int) -> tupl
                 continue
             level = idx[start]
 
-            # Grow the island, abandoning it the moment it is too big to be grit.
             island = [start]
             seen[start] = 1
             head = 0
@@ -253,15 +238,6 @@ def despeckle(width: int, height: int, idx: bytearray, max_speckle: int) -> tupl
             if too_big:
                 continue
 
-            # An island touching the border has no full ring around it to judge.
-            # Its surroundings must also be a single level, or this is structure.
-            #
-            # This test is also what makes an abandoned fill safe. When a big
-            # island is given up on, the members not yet reached can be seeded
-            # again later and look small on their own. They are never removed,
-            # because such a fragment always has a neighbour of its own level
-            # just outside itself, which is either a surround that equals the
-            # island's own level or one that disagrees with the rest.
             members = set(island)
             surround = -1
             enclosed = True
@@ -309,7 +285,6 @@ def clean_file(path: Path, max_speckle: int):
     return encoded, changed
 
 
-# ---------------------------------------------------------------- cli
 
 
 def _worker(job):
@@ -352,11 +327,10 @@ def pick_folder() -> Path | None:
                 chosen = completed.stdout.strip()
                 if chosen:
                     return Path(chosen)
-            # A non-zero exit is normally the user pressing Cancel.
             if "cancel" in (completed.stderr or "").lower():
                 return None
         except (OSError, subprocess.SubprocessError):
-            pass  # fall through to tkinter
+            pass
 
     try:
         import tkinter
@@ -473,9 +447,6 @@ def main(argv: list[str]) -> int:
         print(f"No .pxc or .bmp files found under {target}")
         return 0
 
-    # Cleaning where the files already lie is the default, so that pointing this
-    # at an SD card is the whole job and nothing has to be copied back. Passing
-    # -o opts out and leaves the originals untouched.
     in_place = args.output is None
 
     if in_place and not args.dry_run:
@@ -499,7 +470,6 @@ def main(argv: list[str]) -> int:
         out_dir.mkdir(parents=True, exist_ok=True)
 
     root = target if target.is_dir() else target.parent
-    # Do not re-clean our own output on a second run over the same folder.
     if out_dir is not None:
         files = [p for p in files if out_dir not in p.parents]
 
@@ -538,9 +508,6 @@ def main(argv: list[str]) -> int:
         if in_place:
             if not args.no_backup:
                 backup = path.with_suffix(path.suffix + ".bak")
-                # An existing .bak is the untouched original from an earlier run.
-                # Overwriting it with an already-cleaned file would destroy the
-                # only copy of the original, so it is left exactly as it is.
                 if not backup.exists():
                     shutil.copy2(path, backup)
             path.write_bytes(encoded)
